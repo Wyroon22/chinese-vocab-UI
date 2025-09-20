@@ -1,27 +1,70 @@
-import React, {createContext, useState, useContext } from 'react';
+ import React, { createContext, useState, useContext, useEffect } from "react";
+ import { supabase } from "./config/supabase";
+ 
+ const AuthContext = createContext();
 
-//สร้าง Context
-const AuthContext = createContext();
-
-//ส้ราง Provider
-export const AuthProvider = ({ children }) => {
+ export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
-    const [password, setpassword] = useState(null);
+    const [loading, setLoading] = useState(true);
 
-    //ส้ราง function สำหรับ login
-    const login = (email, password) => {
-        setUser( email );
-        setpassword( password );
-        console.log("context login =>", user, password);
+    useEffect(() => {
+        
+        supabase.auth.getSession().then(({ data: { session } }) => {
+            setUser(session?.user ?? null);
+            setLoading(false);
+        });
+     
+        const {
+            data: { subscription },
+        } = supabase.auth.onAuthStateChange((_event, session) => {
+            setUser(session?.user ?? null);
+            setLoading(false);
+        });
+
+        return () => subscription.unsubscribe();
+    }, []);
+
+    
+    const signIn = async (email, password) => {
+        const { data, error } = await supabase.auth.signInWithPassword({
+            email,
+            password,
+        });
+        return { data, error };
     };
 
-    return (
-        <AuthContext.Provider value={{ user, password, login }}>
-            {children}
-        </AuthContext.Provider>
-    );
-};
+    const signUp = async (email, password) => {
+        const { data, error } = await supabase.auth.signUp({
+            email,
+            password,
+        });
+        return { data, error };
+    };
 
-export const useAuth = () => {
+    const signOut = async () => {
+        const { error } = await supabase.auth.signOut();
+        return { error };
+    };
+
+    const resetPassword = async (email) => {
+        const { data, error } = await supabase.auth.resetPasswordForEmail(email);
+        return { data, error };
+    };
+    
+    const value = {
+        user,
+        loading,
+        signIn,
+        signUp,
+        signOut,
+        resetPassword,
+    };
+    return (
+        
+            {children}
+        
+    );
+ };
+ export const useAuth = () => {
     return useContext(AuthContext);
-};
+ };

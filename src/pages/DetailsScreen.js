@@ -1,4 +1,4 @@
-// screens/DetailsScreen.js
+// screens/DataDetailsScreen.js
 import React from "react";
 import { View, Text, Button, StyleSheet } from "react-native";
 
@@ -7,8 +7,8 @@ const DetailsScreen = ({ route, navigation }) => {
   return (
     <View style={styles.container}>
       <Text style={styles.text}>หน้ารายละเอียด (Details Screen)</Text>
-      <Text>ID ที่ได้รับ: {itemId}</Text>
-      <Text>หัวข้อที่ได้รับ: {title}</Text>
+      <Text>ID ที่ได้รับ:{itemId}</Text>
+      <Text>หัวข้อที่ได้รับ:{title}</Text>
       <Button title=" กลับไปหน้าหลัก " onPress={() => navigation.goBack()} />
     </View>
   );
