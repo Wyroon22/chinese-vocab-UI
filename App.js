@@ -1,21 +1,17 @@
-import { StatusBar } from "expo-status-bar";
-import { StyleSheet, View } from "react-native";
-
-import { AuthProvider } from "./src/AuthContext";
-import AppNavigator from "./src/ืnavigation/AppNavigator";
+import React from 'react';
+import { Provider as PaperProvider } from 'react-native-paper';
+import AppNavigator from './src/navigation/AppNavigator';
+import { AuthProvider } from './src/AuthContext';
 
 export default function App() {
   return (
-    <AuthProvider>
-      <View style={styles.container}>
+    <PaperProvider>
+      <AuthProvider>
         <AppNavigator />
-      </View>
-    </AuthProvider>
+      </AuthProvider>
+    </PaperProvider>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
+
+
